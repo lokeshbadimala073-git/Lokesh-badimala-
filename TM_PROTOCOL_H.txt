@@ -1,0 +1,44 @@
+#ifndef TM_PROTOCOL_H
+#define TM_PROTOCOL_H
+
+#include <stdint.h>
+
+/* Magic Number */
+#define TM_MAGIC       0xABCD
+
+/* Commands */
+#define TM_CMD_READ    0x01
+#define TM_CMD_WRITE   0x02
+#define TM_CMD_CREAD   0x03
+#define TM_CMD_STOP    0x04
+
+/* Response Status */
+#define TM_STATUS_OK       0x00
+#define TM_STATUS_ERROR    0x01
+
+/* Packet Header */
+typedef struct
+{
+    uint16_t magic;      // 0xABCD
+    uint16_t command;    // READ / WRITE / CREAD / STOP
+    uint32_t address;    // Variable address
+    uint32_t length;     // Number of bytes
+} TM_Header;
+
+/* Complete Packet */
+typedef struct
+{
+    TM_Header header;
+    uint8_t payload[256];
+} TM_Packet;
+
+/* Protocol APIs */
+int tm_encode(TM_Packet *pkt, uint8_t *buffer);
+int tm_decode(uint8_t *buffer, TM_Packet *pkt);
+int tm_create(TM_Packet *pkt,
+              uint16_t cmd,
+              uint32_t address,
+              uint32_t length,
+              uint8_t *payload);
+
+#endif
